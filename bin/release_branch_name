@@ -1,0 +1,24 @@
+#!/bin/bash
+
+# Usage: release_branch_name.sh [-l|--long] [c|current|n|next]
+#   -l, --long      Print with contextual text (verbose)
+#   c, current      Current week (default)
+#   n, next         Next week
+
+case "${1:-n}" in
+    c|current)
+        week=$(bash week  c)
+        ;;
+    n|next)
+        week=$(bash week  n)
+        ;;
+    *)
+        echo "Usage: release_branch_name.sh [-l|--long] [c|current|n|next]"
+        echo "  -l, --long      Print with contextual text (verbose)"
+        echo "  c, current      Current week (default)"
+        echo "  n, next         Next week"
+        exit 1
+        ;;
+esac
+week=$(echo $week| tr '-' '.')
+echo "release/$week.01"

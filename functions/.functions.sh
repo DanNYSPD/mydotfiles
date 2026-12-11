@@ -664,3 +664,20 @@ function git_ensure_staged_files(){
         done
     done
 }
+
+recent_files() {
+  local hours=${1:-12}
+  local minutes=$((hours * 60))
+  find . -type f -mmin -$minutes -print
+}
+
+git_recent_files() {
+  local hours=${1:-12}
+  
+  # Get files from commits in the last N hours
+  git --no-pager log --since="$hours hours ago" --name-only --pretty=format: --diff-filter=AMR | sort -u | grep -v '^$'
+  
+  # Also show currently modified files (uncommitted changes)
+  git --no-pager diff --name-only HEAD
+  git --no-pager diff --name-only --cached
+} 

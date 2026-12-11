@@ -1,0 +1,66 @@
+#!/bin/bash
+
+# Week utility - Display ISO 8601 week numbers
+# Usage: week [-l|--long] [c|current|n|next]
+#   -l, --long      Print with contextual text (verbose)
+#   c, current      Current week (default)
+#   n, next         Next week
+
+LONG_FORMAT=false
+
+display_week() {
+    local week_offset=$1
+    local week_label=$2
+    local date_cmd
+    
+    if [[ "$week_offset" -eq 0 ]]; then
+        date_cmd="date"
+    else
+        date_cmd="date -v+${week_offset}w"
+        # date_cmd="date +%y-%V"
+    fi
+    
+    local week_number=$(eval $date_cmd +%V)
+    # local year=$(eval $date_cmd +%G)
+    local year=$(eval $date_cmd +%y)
+    local week_start=$(eval $date_cmd -v-mon +%Y-%m-%d)
+    local week_end=$(eval $date_cmd -v+sun +%Y-%m-%d)
+    
+    if [[ "$LONG_FORMAT" == true ]]; then
+        echo "$week_label:"
+        echo "ISO 8601 Week: $year-$week_number"
+        # echo "Period: $week_start to $week_end"
+    else
+        echo "$year-$week_number"
+        # echo "$week_start to $week_end"
+    fi
+}
+
+# Parse options
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -l|--long)
+            LONG_FORMAT=true
+            shift
+            ;;
+        *)
+            break
+            ;;
+    esac
+done
+
+case "${1:-c}" in
+    c|current)
+        display_week 0 "Current Week"
+        ;;
+    n|next)
+        display_week 1 "Next Week"
+        ;;
+    *)
+        echo "Usage: week [-l|--long] [c|current|n|next]"
+        echo "  -l, --long      Print with contextual text (verbose)"
+        echo "  c, current      Current week (default)"
+        echo "  n, next         Next week"
+        exit 1
+        ;;
+esac
